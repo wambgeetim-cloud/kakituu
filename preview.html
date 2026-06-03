@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kakituu - Save Smart. Grow Steadily.</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease-in;
+        }
+        .modal.show {
+            display: flex;
+        }
+        .welcome-screen {
+            display: flex;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            animation: fadeIn 0.5s ease-in;
+        }
+        .welcome-screen.hide {
+            display: none;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes slideDown {
+            from { transform: translateY(0); opacity: 1; }
+            to { transform: translateY(100%); opacity: 0; }
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        .luffy-image {
+            width: 300px;
+            height: auto;
+            animation: bounce 2s infinite;
+        }
+        .modal-content {
+            animation: slideUp 0.3s ease-out;
+        }
+        .nami-image {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+        }
+        .speech-bubble {
+            background: white;
+            border-radius: 20px;
+            padding: 20px 30px;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            animation: slideUp 0.5s ease-out 0.3s both;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 15px solid white;
+        }
+        .speech-bubble h2 {
+            margin: 0;
+            color: #ff6b35;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .speech-bubble p {
+            margin: 8px 0 0 0;
+            color: #666;
+            font-size: 16px;
+        }
+        .bottom-sheet {
+            display: none;
+            position: fixed;
+            z-index: 1500;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            background: white;
+            border-radius: 30px 30px 0 0;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+            animation: slideUp 0.4s ease-out;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .bottom-sheet.show {
+            display: block;
+        }
+        .bottom-sheet-overlay {
+            display: none;
+            position: fixed;
+            z-index: 1400;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease-in;
+        }
+        .bottom-sheet-overlay.show {
+            display: block;
+        }
+        .radio-option {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: all 0.3s;
+        }
+        .radio-option:hover {
+            border-color: #16a34a;
+            background-color: #f0fdf4;
+        }
+        .radio-option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            margin-right: 12px;
+            accent-color: #16a34a;
+        }
+        .radio-option label {
+            flex: 1;
+            cursor: pointer;
+            margin: 0;
+        }
+        .fee-info {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 16px;
+            font-size: 14px;
+            color: #92400e;
+        }
+        .close-btn {
+            text-align: end;
+        }
+    </style>
+</head>
+<body>
+    <!-- Welcome Screen -->
+    <div id="welcomeScreen" class="welcome-screen items-center justify-center flex-col">
+        <img src="https://static.beebom.com/wp-content/uploads/2025/01/Luffys-Hito-Hito-no-Mi-Model-Nika.jpg?w=1250&quality=75" alt="Gear 5 Luffy" class="luffy-image">
+        
+        <div class="speech-bubble">
+            <h2>Welcome to Kakituu! 🎉</h2>
+            <p>I'm Luffy, your savings captain! Let's grow your treasure together!</p>
+        </div>
+        
+        <button onclick="enterApp()" class="mt-8 bg-white text-orange-600 px-8 py-4 rounded-2xl font-bold text-lg hover:scale-105 transition cursor-pointer shadow-lg">
+            🚀 Start Saving
+        </button>
+    </div>
+
+    <div id="root" style="display: none;"></div>
+    
+    <!-- Deposit Modal -->
+    <div id="depositModal" class="modal items-center justify-center">
+        <div class="modal-content bg-white rounded-3xl p-8 shadow-2xl max-w-sm w-full mx-4">
+            <div class="close-btn mb-4">
+                <button onclick="closeDepositModal()" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
+            </div>
+            
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">Deposit Funds</h2>
+            <p class="text-gray-500 mb-6">Send money to this number</p>
+            
+            <div class="bg-green-50 border-2 border-green-600 rounded-2xl p-6 mb-6">
+                <p class="text-sm text-gray-600 mb-2">Primary Deposit Number</p>
+                <h3 class="text-4xl font-bold text-green-600 tracking-wider">0758454362</h3>
+            </div>
+            
+            <div class="flex gap-3">
+                <button onclick="copyToClipboard('0758454362')" class="flex-1 bg-green-600 text-white py-3 rounded-xl font-semibold hover:bg-green-700 transition">
+                    📋 Copy
+                </button>
+                <button onclick="closeDepositModal()" class="flex-1 bg-gray-200 text-gray-800 py-3 rounded-xl font-semibold hover:bg-gray-300 transition">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Plan Bottom Sheet -->
+    <div id="editPlanOverlay" class="bottom-sheet-overlay" onclick="closeEditPlan()"></div>
+    <div id="editPlanSheet" class="bottom-sheet p-6">
+        <div class="flex justify-between items-center mb-6">
+            <h2 id="planTitle" class="text-2xl font-bold text-gray-800">Daily Saver</h2>
+            <button onclick="closeEditPlan()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+        </div>
+
+        <div class="mb-6">
+            <label class="block text-sm text-gray-600 mb-2">Plan Type</label>
+            <p id="planType" class="text-lg font-semibold text-gray-800">Daily</p>
+        </div>
+
+        <div class="mb-6">
+            <label class="block text-sm text-gray-600 mb-2">Amount (KES)</label>
+            <input type="number" id="planAmount" class="w-full border-2 border-green-600 rounded-xl p-3 text-lg focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="Enter amount">
+        </div>
+
+        <div class="mb-6">
+            <label class="block text-sm text-gray-600 mb-2">Withdrawal Time</label>
+            <div class="radio-option">
+                <input type="radio" id="weekly" name="withdrawal" value="weekly" onchange="updateFees()">
+                <label for="weekly">
+                    <strong>Weekly</strong><br>
+                    <span class="text-gray-500 text-sm">Withdraw every week</span>
+                </label>
+            </div>
+            <div class="radio-option">
+                <input type="radio" id="monthly" name="withdrawal" value="monthly" checked onchange="updateFees()">
+                <label for="monthly">
+                    <strong>Monthly</strong><br>
+                    <span class="text-gray-500 text-sm">Withdraw every month</span>
+                </label>
+            </div>
+            <div class="radio-option">
+                <input type="radio" id="yearly" name="withdrawal" value="yearly" onchange="updateFees()">
+                <label for="yearly">
+                    <strong>Yearly</strong><br>
+                    <span class="text-gray-500 text-sm">Withdraw every year</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="mb-6">
+            <label class="block text-sm text-gray-600 mb-2">Current Progress</label>
+            <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                <div id="planProgressBar" class="bg-green-500 h-3 rounded-full transition-all" style="width: 45%"></div>
+            </div>
+            <p id="planProgressText" class="text-sm text-gray-600 mt-2">45%</p>
+        </div>
+
+        <div class="fee-info">
+            <strong>💡 Fee Information:</strong><br>
+            • <strong>Service Fee:</strong> 5% deducted on every withdrawal<br>
+            • <strong>Early Withdrawal Penalty:</strong> 10% charged if withdrawn before scheduled time<br>
+            <p id="feeExample" style="margin-top: 8px; font-size: 12px;">Example: On KES 1,000 = Service Fee KES 50 + Possible Early Fee KES 100</p>
+        </div>
+
+        <div class="flex gap-3 mt-6">
+            <button onclick="savePlan()" class="flex-1 bg-green-600 text-white py-3 rounded-xl font-semibold hover:bg-green-700 transition">
+                💾 Save Changes
+            </button>
+            <button onclick="closeEditPlan()" class="flex-1 bg-gray-200 text-gray-800 py-3 rounded-xl font-semibold hover:bg-gray-300 transition">
+                Cancel
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let currentEditingPlan = null;
+        let planData = {
+            0: { title: 'Daily Saver', amount: 50, withdrawal: 'monthly', duration: '30 Days', type: 'Daily', progress: '45%' },
+            1: { title: 'Weekly Saver', amount: 400, withdrawal: 'monthly', duration: '3 Months', type: 'Weekly', progress: '70%' },
+            2: { title: 'Monthly Saver', amount: 1000, withdrawal: 'monthly', duration: '1 Year', type: 'Monthly', progress: '20%' }
+        };
+
+        // Kakituu App Component
+        function KakituuApp() {
+            return `
+                <div class="min-h-screen bg-green-50 p-4 font-sans">
+                    <div class="max-w-md mx-auto">
+                        
+                        <!-- Header Card -->
+                        <div class="bg-green-600 rounded-3xl p-6 text-white shadow-xl mb-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h1 class="text-3xl font-bold">Kakituu</h1>
+                                    <p class="text-green-100 mt-1">Save smart. Grow steadily.</p>
+                                </div>
+                                <div title="Nami with Gold">
+                                    <img src="https://mystickermania.com/cdn/stickers/one-piece/one-piece-nami-loves-money.svg" alt="Nami" class="nami-image">
+                                </div>
+                            </div>
+
+                            <div class="mt-8 bg-white/20 rounded-2xl p-4">
+                                <p class="text-sm text-green-100">Wallet Balance</p>
+                                <h2 class="text-4xl font-bold mt-2">KES 12,450</h2>
+                                <p class="mt-2 text-green-100">Locked until next withdrawal date</p>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <button onclick="depositClick()" class="bg-white rounded-2xl p-4 shadow-md hover:scale-105 hover:shadow-lg transition cursor-pointer">
+                                <div class="text-3xl mb-2">➕</div>
+                                <p class="font-semibold text-gray-800">Deposit</p>
+                            </button>
+
+                            <button onclick="withdrawClick()" class="bg-white rounded-2xl p-4 shadow-md hover:scale-105 hover:shadow-lg transition cursor-pointer">
+                                <div class="text-3xl mb-2">💸</div>
+                                <p class="font-semibold text-gray-800">Withdraw</p>
+                            </button>
+                        </div>
+
+                        <!-- Savings Plans Header -->
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-2xl font-bold text-gray-800">Savings Plans</h3>
+                            <button onclick="newPlanClick()" class="bg-green-600 text-white px-4 py-2 rounded-xl shadow-md hover:bg-green-700 transition cursor-pointer">
+                                + New
+                            </button>
+                        </div>
+
+                        <!-- Savings Plans List -->
+                        <div class="space-y-4">
+                            ${Object.keys(planData).map((index) => {
+                                const plan = planData[index];
+                                return `
+                                    <div onclick="openEditPlan(${index})" class="bg-white rounded-2xl p-5 shadow-md hover:shadow-lg transition cursor-pointer">
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <h4 class="text-lg font-bold text-gray-800">${plan.title}</h4>
+                                                <p class="text-gray-500">KES ${plan.amount}/period</p>
+                                            </div>
+                                            <div class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold">
+                                                ${plan.duration}
+                                            </div>
+                                        </div>
+
+                                        <div class="mt-4">
+                                            <div class="flex justify-between text-sm mb-1">
+                                                <span class="text-gray-500">Progress</span>
+                                                <span class="font-semibold text-gray-700">${plan.progress}</span>
+                                            </div>
+                                            <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                                                <div class="bg-green-500 h-3 rounded-full transition-all" style="width: ${plan.progress}"></div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mt-3 text-xs text-gray-600">
+                                            📅 Withdrawal: <strong>${plan.withdrawal.charAt(0).toUpperCase() + plan.withdrawal.slice(1)}</strong>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- Upcoming Withdrawal -->
+                        <div class="mt-8 bg-white rounded-3xl p-5 shadow-md hover:shadow-lg transition">
+                            <h3 class="text-xl font-bold mb-4 text-gray-800">Upcoming Withdrawal</h3>
+
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-500">Available In</p>
+                                    <h2 class="text-2xl font-bold text-green-700">12 Days</h2>
+                                </div>
+
+                                <button onclick="viewDetailsClick()" class="bg-green-600 text-white px-5 py-3 rounded-xl shadow-md hover:bg-green-700 transition cursor-pointer">
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            `;
+        }
+
+        // Welcome Screen Function
+        function enterApp() {
+            document.getElementById('welcomeScreen').classList.add('hide');
+            document.getElementById('root').style.display = 'block';
+            document.getElementById('root').innerHTML = KakituuApp();
+        }
+
+        // Button Click Handlers
+        function depositClick() {
+            console.log('Deposit clicked');
+            openDepositModal();
+        }
+
+        function withdrawClick() {
+            console.log('Withdraw clicked');
+            alert('💸 Withdraw feature coming soon!');
+        }
+
+        function newPlanClick() {
+            console.log('New Plan clicked');
+            alert('✨ Create new savings plan coming soon!');
+        }
+
+        function viewDetailsClick() {
+            console.log('View Details clicked');
+            alert('📋 Withdrawal details coming soon!');
+        }
+
+        // Modal Functions
+        function openDepositModal() {
+            document.getElementById('depositModal').classList.add('show');
+        }
+
+        function closeDepositModal() {
+            document.getElementById('depositModal').classList.remove('show');
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('✅ Number copied to clipboard!');
+            }).catch(() => {
+                alert('❌ Failed to copy');
+            });
+        }
+
+        // Edit Plan Functions
+        function openEditPlan(index) {
+            currentEditingPlan = index;
+            const plan = planData[index];
+            
+            document.getElementById('planTitle').textContent = plan.title;
+            document.getElementById('planType').textContent = plan.type;
+            document.getElementById('planAmount').value = plan.amount;
+            document.getElementById('planProgressText').textContent = plan.progress;
+            document.getElementById('planProgressBar').style.width = plan.progress;
+            
+            // Set withdrawal radio button
+            document.querySelector(`input[name="withdrawal"][value="${plan.withdrawal}"]`).checked = true;
+            
+            updateFees();
+            
+            document.getElementById('editPlanOverlay').classList.add('show');
+            document.getElementById('editPlanSheet').classList.add('show');
+        }
+
+        function closeEditPlan() {
+            document.getElementById('editPlanOverlay').classList.remove('show');
+            document.getElementById('editPlanSheet').classList.remove('show');
+        }
+
+        function updateFees() {
+            const amount = document.getElementById('planAmount').value || 1000;
+            const serviceFee = (amount * 0.05).toFixed(0);
+            const earlyFee = (amount * 0.10).toFixed(0);
+            document.getElementById('feeExample').innerHTML = 
+                `Example: On KES ${amount} = Service Fee KES ${serviceFee} + Possible Early Fee KES ${earlyFee}`;
+        }
+
+        function savePlan() {
+            const newAmount = document.getElementById('planAmount').value;
+            const withdrawalTime = document.querySelector('input[name="withdrawal"]:checked').value;
+            
+            if (newAmount && newAmount > 0) {
+                planData[currentEditingPlan].amount = newAmount;
+                planData[currentEditingPlan].withdrawal = withdrawalTime;
+                alert(`✅ Plan updated!\n• Amount: KES ${newAmount}\n• Withdrawal: ${withdrawalTime.charAt(0).toUpperCase() + withdrawalTime.slice(1)}`);
+                closeEditPlan();
+                document.getElementById('root').innerHTML = KakituuApp();
+            } else {
+                alert('❌ Please enter a valid amount');
+            }
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('depositModal');
+            if (event.target == modal) {
+                closeDepositModal();
+            }
+        }
+    </script>
+</body>
+</html>
