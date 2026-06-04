@@ -168,6 +168,14 @@
         .close-btn {
             text-align: end;
         }
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        .empty-state-icon {
+            font-size: 60px;
+            margin-bottom: 16px;
+        }
     </style>
 </head>
 <body>
@@ -213,84 +221,100 @@
         </div>
     </div>
 
-    <!-- Edit Plan Bottom Sheet -->
-    <div id="editPlanOverlay" class="bottom-sheet-overlay" onclick="closeEditPlan()"></div>
-    <div id="editPlanSheet" class="bottom-sheet p-6">
+    <!-- Create New Plan Bottom Sheet -->
+    <div id="newPlanOverlay" class="bottom-sheet-overlay" onclick="closeNewPlan()"></div>
+    <div id="newPlanSheet" class="bottom-sheet p-6">
         <div class="flex justify-between items-center mb-6">
-            <h2 id="planTitle" class="text-2xl font-bold text-gray-800">Daily Saver</h2>
-            <button onclick="closeEditPlan()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+            <h2 class="text-2xl font-bold text-gray-800">Create New Savings Plan</h2>
+            <button onclick="closeNewPlan()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
         </div>
 
         <div class="mb-6">
-            <label class="block text-sm text-gray-600 mb-2">Plan Type</label>
-            <p id="planType" class="text-lg font-semibold text-gray-800">Daily</p>
+            <label class="block text-sm text-gray-600 mb-2">Plan Name</label>
+            <input type="text" id="planName" class="w-full border-2 border-green-600 rounded-xl p-3 text-lg focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="e.g., Emergency Fund">
         </div>
 
         <div class="mb-6">
             <label class="block text-sm text-gray-600 mb-2">Amount (KES)</label>
-            <input type="number" id="planAmount" class="w-full border-2 border-green-600 rounded-xl p-3 text-lg focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="Enter amount">
+            <input type="number" id="newPlanAmount" class="w-full border-2 border-green-600 rounded-xl p-3 text-lg focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="Enter amount" onchange="updateNewPlanFees()">
         </div>
 
         <div class="mb-6">
             <label class="block text-sm text-gray-600 mb-2">Withdrawal Time</label>
             <div class="radio-option">
-                <input type="radio" id="weekly" name="withdrawal" value="weekly" onchange="updateFees()">
-                <label for="weekly">
+                <input type="radio" id="newWeekly" name="newWithdrawal" value="weekly" onchange="updateNewPlanFees()">
+                <label for="newWeekly">
                     <strong>Weekly</strong><br>
                     <span class="text-gray-500 text-sm">Withdraw every week</span>
                 </label>
             </div>
             <div class="radio-option">
-                <input type="radio" id="monthly" name="withdrawal" value="monthly" checked onchange="updateFees()">
-                <label for="monthly">
+                <input type="radio" id="newMonthly" name="newWithdrawal" value="monthly" checked onchange="updateNewPlanFees()">
+                <label for="newMonthly">
                     <strong>Monthly</strong><br>
                     <span class="text-gray-500 text-sm">Withdraw every month</span>
                 </label>
             </div>
             <div class="radio-option">
-                <input type="radio" id="yearly" name="withdrawal" value="yearly" onchange="updateFees()">
-                <label for="yearly">
+                <input type="radio" id="newYearly" name="newWithdrawal" value="yearly" onchange="updateNewPlanFees()">
+                <label for="newYearly">
                     <strong>Yearly</strong><br>
                     <span class="text-gray-500 text-sm">Withdraw every year</span>
                 </label>
             </div>
         </div>
 
-        <div class="mb-6">
-            <label class="block text-sm text-gray-600 mb-2">Current Progress</label>
-            <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
-                <div id="planProgressBar" class="bg-green-500 h-3 rounded-full transition-all" style="width: 45%"></div>
-            </div>
-            <p id="planProgressText" class="text-sm text-gray-600 mt-2">45%</p>
-        </div>
-
         <div class="fee-info">
             <strong>💡 Fee Information:</strong><br>
             • <strong>Service Fee:</strong> 5% deducted on every withdrawal<br>
             • <strong>Early Withdrawal Penalty:</strong> 10% charged if withdrawn before scheduled time<br>
-            <p id="feeExample" style="margin-top: 8px; font-size: 12px;">Example: On KES 1,000 = Service Fee KES 50 + Possible Early Fee KES 100</p>
+            <p id="newFeeExample" style="margin-top: 8px; font-size: 12px;">Example: On KES 1,000 = Service Fee KES 50 + Possible Early Fee KES 100</p>
         </div>
 
         <div class="flex gap-3 mt-6">
-            <button onclick="savePlan()" class="flex-1 bg-green-600 text-white py-3 rounded-xl font-semibold hover:bg-green-700 transition">
-                💾 Save Changes
+            <button onclick="createPlan()" class="flex-1 bg-green-600 text-white py-3 rounded-xl font-semibold hover:bg-green-700 transition">
+                ✨ Create Plan
             </button>
-            <button onclick="closeEditPlan()" class="flex-1 bg-gray-200 text-gray-800 py-3 rounded-xl font-semibold hover:bg-gray-300 transition">
+            <button onclick="closeNewPlan()" class="flex-1 bg-gray-200 text-gray-800 py-3 rounded-xl font-semibold hover:bg-gray-300 transition">
                 Cancel
             </button>
         </div>
     </div>
 
     <script>
-        let currentEditingPlan = null;
-        let planData = {
-            0: { title: 'Daily Saver', amount: 50, withdrawal: 'monthly', duration: '30 Days', type: 'Daily', progress: '45%' },
-            1: { title: 'Weekly Saver', amount: 400, withdrawal: 'monthly', duration: '3 Months', type: 'Weekly', progress: '70%' },
-            2: { title: 'Monthly Saver', amount: 1000, withdrawal: 'monthly', duration: '1 Year', type: 'Monthly', progress: '20%' }
-        };
+        let userPlans = [];
 
         // Kakituu App Component
         function KakituuApp() {
+            const plansHTML = userPlans.length > 0 
+                ? userPlans.map((plan, index) => `
+                    <div onclick="editPlan(${index})" class="bg-white rounded-2xl p-5 shadow-md hover:shadow-lg transition cursor-pointer">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="text-lg font-bold text-gray-800">${plan.name}</h4>
+                                <p class="text-gray-500">KES ${plan.amount}/period</p>
+                            </div>
+                            <div class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold">
+                                ${plan.withdrawal.charAt(0).toUpperCase() + plan.withdrawal.slice(1)}
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3 text-xs text-gray-600">
+                            📅 Withdrawal: <strong>${plan.withdrawal.charAt(0).toUpperCase() + plan.withdrawal.slice(1)}</strong>
+                        </div>
+                    </div>
+                `).join('')
+                : `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">No Savings Plans Yet</h3>
+                        <p class="text-gray-500 mb-6">Create your first savings plan to get started!</p>
+                        <button onclick="openNewPlan()" class="bg-green-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-green-700 transition cursor-pointer">
+                            + Create First Plan
+                        </button>
+                    </div>
+                `;
+
             return `
                 <div class="min-h-screen bg-green-50 p-4 font-sans">
                     <div class="max-w-md mx-auto">
@@ -330,43 +354,14 @@
                         <!-- Savings Plans Header -->
                         <div class="flex items-center justify-between mb-4">
                             <h3 class="text-2xl font-bold text-gray-800">Savings Plans</h3>
-                            <button onclick="newPlanClick()" class="bg-green-600 text-white px-4 py-2 rounded-xl shadow-md hover:bg-green-700 transition cursor-pointer">
+                            <button onclick="openNewPlan()" class="bg-green-600 text-white px-4 py-2 rounded-xl shadow-md hover:bg-green-700 transition cursor-pointer">
                                 + New
                             </button>
                         </div>
 
                         <!-- Savings Plans List -->
                         <div class="space-y-4">
-                            ${Object.keys(planData).map((index) => {
-                                const plan = planData[index];
-                                return `
-                                    <div onclick="openEditPlan(${index})" class="bg-white rounded-2xl p-5 shadow-md hover:shadow-lg transition cursor-pointer">
-                                        <div class="flex items-center justify-between">
-                                            <div>
-                                                <h4 class="text-lg font-bold text-gray-800">${plan.title}</h4>
-                                                <p class="text-gray-500">KES ${plan.amount}/period</p>
-                                            </div>
-                                            <div class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold">
-                                                ${plan.duration}
-                                            </div>
-                                        </div>
-
-                                        <div class="mt-4">
-                                            <div class="flex justify-between text-sm mb-1">
-                                                <span class="text-gray-500">Progress</span>
-                                                <span class="font-semibold text-gray-700">${plan.progress}</span>
-                                            </div>
-                                            <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
-                                                <div class="bg-green-500 h-3 rounded-full transition-all" style="width: ${plan.progress}"></div>
-                                            </div>
-                                        </div>
-                                        
-                                        <div class="mt-3 text-xs text-gray-600">
-                                            📅 Withdrawal: <strong>${plan.withdrawal.charAt(0).toUpperCase() + plan.withdrawal.slice(1)}</strong>
-                                        </div>
-                                    </div>
-                                `;
-                            }).join('')}
+                            ${plansHTML}
                         </div>
 
                         <!-- Upcoming Withdrawal -->
@@ -408,11 +403,6 @@
             alert('💸 Withdraw feature coming soon!');
         }
 
-        function newPlanClick() {
-            console.log('New Plan clicked');
-            alert('✨ Create new savings plan coming soon!');
-        }
-
         function viewDetailsClick() {
             console.log('View Details clicked');
             alert('📋 Withdrawal details coming soon!');
@@ -435,52 +425,59 @@
             });
         }
 
-        // Edit Plan Functions
-        function openEditPlan(index) {
-            currentEditingPlan = index;
-            const plan = planData[index];
-            
-            document.getElementById('planTitle').textContent = plan.title;
-            document.getElementById('planType').textContent = plan.type;
-            document.getElementById('planAmount').value = plan.amount;
-            document.getElementById('planProgressText').textContent = plan.progress;
-            document.getElementById('planProgressBar').style.width = plan.progress;
-            
-            // Set withdrawal radio button
-            document.querySelector(`input[name="withdrawal"][value="${plan.withdrawal}"]`).checked = true;
-            
-            updateFees();
-            
-            document.getElementById('editPlanOverlay').classList.add('show');
-            document.getElementById('editPlanSheet').classList.add('show');
+        // New Plan Functions
+        function openNewPlan() {
+            document.getElementById('newPlanOverlay').classList.add('show');
+            document.getElementById('newPlanSheet').classList.add('show');
+            updateNewPlanFees();
         }
 
-        function closeEditPlan() {
-            document.getElementById('editPlanOverlay').classList.remove('show');
-            document.getElementById('editPlanSheet').classList.remove('show');
+        function closeNewPlan() {
+            document.getElementById('newPlanOverlay').classList.remove('show');
+            document.getElementById('newPlanSheet').classList.remove('show');
+            // Clear form
+            document.getElementById('planName').value = '';
+            document.getElementById('newPlanAmount').value = '';
+            document.getElementById('newMonthly').checked = true;
         }
 
-        function updateFees() {
-            const amount = document.getElementById('planAmount').value || 1000;
+        function updateNewPlanFees() {
+            const amount = document.getElementById('newPlanAmount').value || 1000;
             const serviceFee = (amount * 0.05).toFixed(0);
             const earlyFee = (amount * 0.10).toFixed(0);
-            document.getElementById('feeExample').innerHTML = 
+            document.getElementById('newFeeExample').innerHTML = 
                 `Example: On KES ${amount} = Service Fee KES ${serviceFee} + Possible Early Fee KES ${earlyFee}`;
         }
 
-        function savePlan() {
-            const newAmount = document.getElementById('planAmount').value;
-            const withdrawalTime = document.querySelector('input[name="withdrawal"]:checked').value;
-            
-            if (newAmount && newAmount > 0) {
-                planData[currentEditingPlan].amount = newAmount;
-                planData[currentEditingPlan].withdrawal = withdrawalTime;
-                alert(`✅ Plan updated!\n• Amount: KES ${newAmount}\n• Withdrawal: ${withdrawalTime.charAt(0).toUpperCase() + withdrawalTime.slice(1)}`);
-                closeEditPlan();
-                document.getElementById('root').innerHTML = KakituuApp();
-            } else {
-                alert('❌ Please enter a valid amount');
+        function createPlan() {
+            const name = document.getElementById('planName').value.trim();
+            const amount = document.getElementById('newPlanAmount').value;
+            const withdrawal = document.querySelector('input[name="newWithdrawal"]:checked').value;
+
+            if (!name) {
+                alert('❌ Please enter a plan name');
+                return;
             }
+
+            if (!amount || amount <= 0) {
+                alert('❌ Please enter a valid amount');
+                return;
+            }
+
+            // Add plan to array
+            userPlans.push({
+                name: name,
+                amount: parseInt(amount),
+                withdrawal: withdrawal
+            });
+
+            alert(`✅ Plan created successfully!\n• Name: ${name}\n• Amount: KES ${amount}\n• Withdrawal: ${withdrawal.charAt(0).toUpperCase() + withdrawal.slice(1)}`);
+            closeNewPlan();
+            document.getElementById('root').innerHTML = KakituuApp();
+        }
+
+        function editPlan(index) {
+            alert(`✏️ Edit plan: ${userPlans[index].name}\n\nFull edit feature coming soon!`);
         }
 
         // Close modal when clicking outside
